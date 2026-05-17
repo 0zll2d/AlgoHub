@@ -1,0 +1,13 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">AlgoHub extension icon</title>
+  <desc id="desc">A clean dark AlgoHub app icon with a large algorithm A mark.</desc>
+  <rect x="10" y="10" width="108" height="108" rx="24" fill="#111827"/>
+  <path d="M39 92L64 33L89 92" stroke="#F8FAFC" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M49 72H79" stroke="#2563EB" stroke-width="11" stroke-linecap="round"/>
+  <path d="M42 86L29 96" stroke="#2563EB" stroke-width="8" stroke-linecap="round"/>
+  <path d="M86 43L99 35" stroke="#2DA44E" stroke-width="8" stroke-linecap="round"/>
+  <path d="M88 85L99 92" stroke="#F59E0B" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="26" cy="98" r="8.3" fill="#2563EB"/>
+  <circle cx="102" cy="33" r="8.5" fill="#2DA44E"/>
+  <circle cx="102" cy="94" r="8.5" fill="#F59E0B"/>
+</svg>

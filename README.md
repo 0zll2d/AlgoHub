@@ -1,7 +1,7 @@
 <h1 align="center">
-  <img src="assets/thumbnail.png" alt="BaekjoonHub - Automatically sync your code to GitHub." width="400">
+  <img src="assets/algohub-logo-alt.svg" alt="AlgoHub - Automatically organize your coding solutions on GitHub by algorithm." width="400">
   <br>
-  BaekjoonHub - Automatically sync your code to GitHub.
+  AlgoHub - Automatically organize your coding solutions on GitHub by algorithm.
   <br>
   <br>
 </h1>
@@ -15,6 +15,42 @@
 </p>
 
 </br>
+
+---
+
+## 🧩 AlgoHub 확장 기능 (BaekjoonHub 기반)
+
+> 이 저장소는 **[BaekjoonHub](https://github.com/BaekjoonHub/BaekjoonHub)** 위에서 동작하는 확장입니다.
+> 아래 **AlgoHub** 기능은 기존 BaekjoonHub 동작을 그대로 둔 채, 그 위에 얹어진 **opt-in 추가 기능**입니다.
+> 기능을 끄면 원본 BaekjoonHub와 100% 동일하게 동작합니다.
+
+**무엇을 하나요?**
+
+프로그래머스 자동 업로드 시, 제출한 풀이 코드를 AI(GitHub Models)로 분석해
+사용한 알고리즘을 분류하고, 기존 폴더 구조는 그대로 둔 채 격리된
+`알고리즘별/` 트리에 알고리즘별로 정리합니다.
+
+```
+알고리즘별/
+  프로그래머스/<lv>/<id>. <제목>/
+    README.md          ← 문제별 1개, 알고리즘 풀이 표 누적
+    <알고리즘>/<제목>.<확장자>
+```
+
+- **대상**: 프로그래머스 자동 업로드 경로 (백준/SWEA/구름은 기존과 동일)
+- **분류 엔진**: GitHub Models (`openai/gpt-4o-mini`), 기존 GitHub 토큰 재사용
+- **라벨**: 고정된 한국어 알고리즘 분류 체계(약 30개) — 폴더 난립 방지
+- **다중 기법**: 핵심 알고리즘만 폴더로, 함께 쓴 기법은 문제별 README 표에 누적
+- **적용 범위**: 기능을 켠 이후 **새로 푼 문제만** (기존 풀이는 그대로 둠)
+- **폴백**: 분류 실패·저신뢰 시 원래 경로로 그대로 업로드 (데이터 유실 없음)
+
+**켜는 방법**: Welcome 페이지 최상단의 *"알고리즘별로 풀이 정리"* 카드에서
+체크박스를 켜면 됩니다. (기본값: 꺼짐)
+
+> Built on top of BaekjoonHub. When the opt-in toggle is off, behavior is
+> identical to upstream BaekjoonHub.
+
+---
 
 ## Contributors
 

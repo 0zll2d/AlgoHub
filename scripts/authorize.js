@@ -48,20 +48,50 @@ const localAuth = {
     data.append('client_secret', this.CLIENT_SECRET);
     data.append('code', code);
 
+    const fail = (reason) => {
+      console.error('[AlgoHub] GitHub 토큰 교환 실패:', reason);
+      chrome.runtime.sendMessage({
+        closeWebPage: true,
+        isSuccess: false,
+      });
+    };
+
     const xhr = new XMLHttpRequest();
     xhr.addEventListener('readystatechange', function () {
-      if (xhr.readyState === 4) {
-        if (xhr.status === 200) {
-          that.finish(xhr.responseText.match(/access_token=([^&]*)/)[1]);
-        } else {
-          chrome.runtime.sendMessage({
-            closeWebPage: true,
-            isSuccess: false,
-          });
+      if (xhr.readyState !== 4) return;
+      if (xhr.status !== 200) {
+        fail(`HTTP ${xhr.status}: ${xhr.responseText}`);
+        return;
+      }
+      // GitHub은 200이어도 에러 시 `error=...` 본문을 반환한다.
+      // Accept: application/json 을 보냈으므로 우선 JSON으로 파싱한다.
+      let token = null;
+      const body = xhr.responseText || '';
+      try {
+        const json = JSON.parse(body);
+        if (json && json.access_token) token = json.access_token;
+        else if (json && json.error) {
+          fail(`${json.error}: ${json.error_description || ''}`);
+          return;
+        }
+      } catch (e) {
+        // JSON이 아니면 폼인코딩 폴백 (access_token=... 또는 error=...)
+        const m = body.match(/access_token=([^&]*)/);
+        if (m) token = m[1];
+        else {
+          const em = body.match(/error=([^&]*)/);
+          fail(em ? decodeURIComponent(em[1]) : `예상치 못한 응답: ${body.slice(0, 200)}`);
+          return;
         }
       }
+      if (!token) {
+        fail(`토큰 없음: ${body.slice(0, 200)}`);
+        return;
+      }
+      that.finish(token);
     });
     xhr.open('POST', this.ACCESS_TOKEN_URL, true);
+    xhr.setRequestHeader('Accept', 'application/json');
     xhr.send(data);
   },
 

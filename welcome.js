@@ -1,4 +1,4 @@
-const REPO_DESCRIPTION = 'This is an auto push repository for Baekjoon Online Judge created with [BaekjoonHub](https://github.com/BaekjoonHub/BaekjoonHub).';
+const REPO_DESCRIPTION = 'This is an auto push repository for coding solutions, organized by algorithm, created with [AlgoHub](https://github.com/0zll2d/AlgoHub).';
 
 const $ = (sel) => document.querySelector(sel);
 const $id = (id) => document.getElementById(id);
@@ -126,7 +126,7 @@ const initializeEmptyRepoWelcome = async (token, hook, branch) => {
   const repoName = hook.split('/')[1];
   const readmeContent = btoa(unescape(encodeURIComponent(`# ${repoName}\n${REPO_DESCRIPTION}\n`)));
   const res = await fetch(`https://api.github.com/repos/${hook}/contents/README.md`, {
-    method: 'PUT', headers, body: JSON.stringify({ message: 'Initial commit - BaekjoonHub', content: readmeContent, branch }),
+    method: 'PUT', headers, body: JSON.stringify({ message: 'Initial commit - AlgoHub', content: readmeContent, branch }),
   });
   if (!res.ok) {
     const err = await res.json();
@@ -148,7 +148,7 @@ const linkRepo = (token, name) => {
       if (xhr.status === 200) {
         if (!bool) {
           chrome.storage.local.set({ mode_type: 'hook' }, () => {
-            console.log(`Error linking ${name} to BaekjoonHub`);
+            console.log(`Error linking ${name} to AlgoHub`);
           });
           chrome.storage.local.set({ BaekjoonHub_hook: null }, () => {
             console.log('Defaulted repo hook to NONE');
@@ -340,6 +340,14 @@ chrome.storage.local.get('bjhSaveExamples', (data) => {
 });
 $id('examplesBox').addEventListener('click', () => {
   chrome.storage.local.set({ bjhSaveExamples: $id('examplesBox').checked });
+});
+
+/* Algorithm classification toggle (opt-in) */
+chrome.storage.local.get('bjhAlgoClassify', (data) => {
+  $id('algoClassifyBox').checked = data.bjhAlgoClassify === true;
+});
+$id('algoClassifyBox').addEventListener('click', () => {
+  chrome.storage.local.set({ bjhAlgoClassify: $id('algoClassifyBox').checked });
 });
 
 /* === Directory Template Settings === */

@@ -21,9 +21,21 @@
     <!-- Logo / Title -->
     <div class="text-center mb-12">
       <h1 class="logo-font">
-        Bae<span class="text-brand">/&lt;</span>joonHub<span class="text-brand">></span>
+        Algo<span class="text-brand">/&lt;</span>Hub<span class="text-brand">></span>
       </h1>
-      <p class="subtitle" data-i18n="welcome.subtitle">Automatically sync your code from Baekjoon to GitHub</p>
+      <p class="subtitle" data-i18n="welcome.subtitle">Automatically organize your coding solutions on GitHub by algorithm</p>
+    </div>
+
+    <!-- Algorithm classification (opt-in) -->
+    <div class="card mb-12">
+      <h2 class="card-title" data-i18n="welcome.algoClassify.title">Organize solutions by algorithm</h2>
+      <div class="form-stack">
+        <label class="checkbox-label">
+          <input type="checkbox" id="algoClassifyBox" />
+          <span data-i18n="welcome.algoClassify.label">Sort solutions into algorithm folders</span>
+        </label>
+        <p class="muted-text" data-i18n="welcome.algoClassify.desc">Uses GitHub Models to detect each solution's algorithm and organizes it under 알고리즘별/. Applies to new submissions only; existing files are untouched.</p>
+      </div>
     </div>
 
     <!-- Error message -->
@@ -41,7 +53,7 @@
     <!-- Hook Mode: Setup form -->
     <div id="hook_mode" class="hidden">
       <div class="card">
-        <h2 class="card-title" data-i18n="welcome.getStarted.title">To get started with BaekjoonHub</h2>
+        <h2 class="card-title" data-i18n="welcome.getStarted.title">To get started with AlgoHub</h2>
 
         <div class="form-stack">
           <!-- Option select -->
@@ -88,7 +100,7 @@
         <div class="muted-text">
           <p class="text-lg font-semibold" data-i18n="welcome.wantMore">Want more features?</p>
           <a class="link-brand text-sm" target="_blank"
-            href="https://github.com/BaekjoonHub/BaekjoonHub/issues"
+            href="https://github.com/0zll2d/AlgoHub/issues"
             data-i18n="welcome.requestFeature">Request a feature!</a>
         </div>
       </div>
@@ -153,9 +165,9 @@
     <!-- GitHub Star link -->
     <div class="footer-link">
       <a class="link-muted" target="_blank"
-        href="https://github.com/BaekjoonHub/BaekjoonHub"
+        href="https://github.com/0zll2d/AlgoHub"
         data-i18n-html="welcome.starOnGithub">Star
-        <span>Baekjoon</span><span class="text-brand">Hub</span> on GitHub</a>
+        <span>Algo</span><span class="text-brand">Hub</span> on GitHub</a>
     </div>
 
   </div>

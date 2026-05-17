@@ -50,7 +50,7 @@ function startLoader() {
         const bojData = await parseData();
         await beginUpload(bojData);
       } catch (error) {
-        log(error);
+        console.error('[AlgoHub] 업로드 실패:', error);
       }
     }
   }, 2000);
@@ -70,9 +70,18 @@ function getSolvedResult() {
 }
 
 /* 파싱 직후 실행되는 함수 */
+function isValidProgrammersUploadData(bojData) {
+  return !isNull(bojData)
+    && !isEmpty(bojData.directory)
+    && !isEmpty(bojData.fileName)
+    && !isEmpty(bojData.message)
+    && !isEmpty(bojData.readme)
+    && !isEmpty(bojData.code);
+}
+
 async function beginUpload(bojData) {
   log('bojData', bojData);
-  if (isNotEmpty(bojData)) {
+  if (isValidProgrammersUploadData(bojData)) {
     startUpload();
 
     const stats = await getStats();

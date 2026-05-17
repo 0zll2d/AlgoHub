@@ -1,18 +1,23 @@
 {
   "manifest_version": 3,
-  "name": "백준허브(BaekjoonHub)",
-  "description": "Automatically integrate your BOJ submissions to GitHub",
-  "homepage_url": "https://github.com/BaekjoonHub/BaekjoonHub",
-  "version": "1.4.11",
+  "name": "AlgoHub",
+  "description": "Automatically classify your coding solutions by algorithm and sync them to GitHub",
+  "homepage_url": "https://github.com/0zll2d/AlgoHub",
+  "version": "1.5.0",
   "author": "flaxinger",
   "action": {
-    "default_icon": "assets/thumbnail.png",
+    "default_icon": {
+      "16": "assets/icons/algohub-icon-16.png",
+      "24": "assets/icons/algohub-icon-24.png",
+      "32": "assets/icons/algohub-icon-32.png"
+    },
     "default_popup": "popup.html"
   },
   "icons": {
-    "16": "assets/thumbnail.png",
-    "48": "assets/thumbnail.png",
-    "128": "assets/thumbnail.png"
+    "16": "assets/icons/algohub-icon-16.png",
+    "32": "assets/icons/algohub-icon-32.png",
+    "48": "assets/icons/algohub-icon-48.png",
+    "128": "assets/icons/algohub-icon-128.png"
   },
   "background": {
     "service_worker": "scripts/background.js"
@@ -37,6 +42,7 @@
     "https://school.programmers.co.kr/",
     "https://github.com/",
     "https://api.github.com/",
+    "https://models.github.ai/",
     "https://swexpertacademy.com/",
     "https://solved.ac/api/v3/*",
     "https://level.goorm.io/"
