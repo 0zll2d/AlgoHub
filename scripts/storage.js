@@ -171,6 +171,10 @@ async function getSaveExamplesOption() {
   return (await getObjectFromLocalStorage('bjhSaveExamples')) === true;
 }
 
+async function getAlgoClassifyOption() {
+  return (await getObjectFromLocalStorage('bjhAlgoClassify')) === true;
+}
+
 async function saveToken(token) {
   return await saveObjectInLocalStorage({ BaekjoonHub_token: token });
 }

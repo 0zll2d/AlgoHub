@@ -71,8 +71,25 @@ async function parseData() {
   return makeData({ link, problemId, level, title, problem_description, division, language_extension, code, result_message, runtime, memory, language });
 }
 
+/* 백그라운드 서비스워커에 알고리즘 분류를 요청한다. 실패 시 항상 { ok: false }. */
+function requestAlgorithmClassification(payload) {
+  return new Promise((resolve) => {
+    try {
+      chrome.runtime.sendMessage({ action: 'classifyAlgorithm', payload }, (res) => {
+        if (chrome.runtime.lastError || isNull(res)) {
+          resolve({ ok: false });
+          return;
+        }
+        resolve(res);
+      });
+    } catch (e) {
+      resolve({ ok: false });
+    }
+  });
+}
+
 async function makeData(origin) {
-  const { problem_description, problemId, level, result_message, division, language_extension, title, runtime, memory, code, language } = origin;
+  const { link, problem_description, problemId, level, result_message, division, language_extension, title, runtime, memory, code, language } = origin;
   const directory = await buildDirectory('programmers', {
     platform: '프로그래머스',
     level,
@@ -101,7 +118,42 @@ async function makeData(origin) {
     + `### 문제 설명\n\n`
     + `${problem_description}\n\n`
     + `> 출처: 프로그래머스 코딩 테스트 연습, https://school.programmers.co.kr/learn/challenges`;
-  return { problemId, directory, message, fileName, readme, code };
+  const baseData = { problemId, directory, message, fileName, readme, code };
+
+  /* 알고리즘별 정리 기능 off → 원본 동작과 100% 동일 */
+  if (!(await getAlgoClassifyOption())) return baseData;
+
+  const token = await getToken();
+  if (isNull(token)) return baseData;
+
+  const cls = await requestAlgorithmClassification({
+    token,
+    code,
+    language,
+    title,
+    description: problem_description,
+  });
+  /* 분류 실패/저신뢰 → 원래 경로로 폴백 */
+  if (isNull(cls) || cls.ok !== true) return baseData;
+
+  /* 기존 디렉터리(사용자 템플릿/정리옵션 반영)를 그대로 쓰고,
+     코드는 primary 하위폴더에, README는 문제 폴더 루트(알고리즘 표 누적). */
+  const algoFileName = `${cls.primary}/${fileName}`;
+  return {
+    problemId,
+    directory,
+    message: `[${cls.primary}] ${message}`,
+    fileName: algoFileName,
+    readme,
+    code,
+    algoMeta: {
+      primary: cls.primary,
+      techniques: Array.isArray(cls.techniques) ? cls.techniques : [],
+      relPath: algoFileName,
+      displayName: fileName,
+      submittedAt: dateInfo,
+    },
+  };
 }
 
 /**

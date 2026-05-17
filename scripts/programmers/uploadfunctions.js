@@ -16,7 +16,7 @@ async function uploadOneSolveProblemOnGit(bojData, cb) {
     return;
   }
   try {
-    return await upload(token, hook, bojData.code, bojData.readme, bojData.directory, bojData.fileName, bojData.message, cb);
+    return await upload(token, hook, bojData.code, bojData.readme, bojData.directory, bojData.fileName, bojData.message, cb, bojData.algoMeta);
   } catch (e) {
     if (e.name === 'TokenExpiredError') {
       console.error('GitHub 토큰이 만료되었거나 유효하지 않습니다.', e);
@@ -37,7 +37,7 @@ async function uploadOneSolveProblemOnGit(bojData, cb) {
  * @param {string} commitMessage - 커밋 메시지
  * @param {function} cb - 콜백 함수 (ex. 업로드 후 로딩 아이콘 처리 등)
  */
-async function upload(token, hook, sourceText, readmeText, directory, filename, commitMessage, cb) {
+async function upload(token, hook, sourceText, readmeText, directory, filename, commitMessage, cb, algoMeta = null) {
   /* 업로드 후 커밋 */
   const git = new GitHub(hook, token);
   const stats = await getStats();
@@ -45,8 +45,19 @@ async function upload(token, hook, sourceText, readmeText, directory, filename, 
   stats.branches[hook] = default_branch;
   const refData = await git.getReference(default_branch);
   const { refSHA, ref } = refData;
+  /* 알고리즘별 정리 시: 문제별 README 1개에 알고리즘 표를 누적 머지 */
+  let readmeContent = readmeText;
+  if (!isNull(algoMeta)) {
+    let existing = null;
+    try {
+      existing = await git.getFileContent(`${directory}/README.md`);
+    } catch (e) {
+      existing = null;
+    }
+    readmeContent = mergeAlgorithmReadme(existing || readmeText, algoMeta);
+  }
   const source = await git.createBlob(sourceText, `${directory}/${filename}`); // 소스코드 파일
-  const readme = await git.createBlob(readmeText, `${directory}/README.md`); // readme 파일
+  const readme = await git.createBlob(readmeContent, `${directory}/README.md`); // readme 파일
   const treeData = await git.createTree(refSHA, [source, readme]);
   const commitSHA = await git.createCommit(commitMessage, treeData.sha, refSHA);
   await git.updateHead(ref, commitSHA);
@@ -148,4 +159,66 @@ async function uploadAllSolvedProblemProgrammers() {
     }
     Toast.raiseToast(`전체 업로드 실패: ${msg}`);
   }
+}
+
+/* === 문제별 README 알고리즘 표 누적 머지 === */
+const ALGO_TABLE_START = '<!-- ALGO_TABLE_START -->';
+const ALGO_TABLE_END = '<!-- ALGO_TABLE_END -->';
+
+function buildAlgoTable(rows) {
+  const sorted = [...rows].sort((a, b) => String(a.primary).localeCompare(String(b.primary), 'ko'));
+  const header = '| 알고리즘 | 파일 | 사용 기법 | 제출일 |\n| --- | --- | --- | --- |';
+  const body = sorted
+    .map((r) => {
+      const tech = r.techniques && r.techniques.length ? r.techniques.join(', ') : '-';
+      return `| ${r.primary} | [${r.displayName}](${encodeURI(r.relPath)}) | ${tech} | ${r.submittedAt} |`;
+    })
+    .join('\n');
+  return `${ALGO_TABLE_START}\n### 알고리즘별 풀이\n\n${header}\n${body}\n${ALGO_TABLE_END}`;
+}
+
+function parseAlgoRows(block) {
+  const rows = [];
+  for (const line of block.split('\n')) {
+    const m = line.match(/^\|\s*(.+?)\s*\|\s*\[(.+?)\]\((.+?)\)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|$/);
+    if (!m || m[1] === '알고리즘') continue;
+    rows.push({
+      primary: m[1],
+      displayName: m[2],
+      relPath: decodeURI(m[3]),
+      techniques: m[4] === '-' ? [] : m[4].split(',').map((s) => s.trim()).filter(Boolean),
+      submittedAt: m[5],
+    });
+  }
+  return rows;
+}
+
+/**
+ * 기존 README(원격)에 알고리즘 풀이 표를 누적한다.
+ * 같은 primary 행이 있으면 갱신, 없으면 추가하며, 표는 H1 바로 뒤에 위치한다.
+ */
+function mergeAlgorithmReadme(baseMd, algoMeta) {
+  let md = String(baseMd || '');
+  let existingRows = [];
+  const startIdx = md.indexOf(ALGO_TABLE_START);
+  const endIdx = md.indexOf(ALGO_TABLE_END);
+  if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+    existingRows = parseAlgoRows(md.slice(startIdx, endIdx));
+    md = `${md.slice(0, startIdx)}${md.slice(endIdx + ALGO_TABLE_END.length)}`.replace(/\n{3,}/g, '\n\n').trim();
+  }
+  const map = new Map();
+  for (const r of existingRows) map.set(r.primary, r);
+  map.set(algoMeta.primary, {
+    primary: algoMeta.primary,
+    techniques: Array.isArray(algoMeta.techniques) ? algoMeta.techniques : [],
+    relPath: algoMeta.relPath,
+    displayName: algoMeta.displayName,
+    submittedAt: algoMeta.submittedAt,
+  });
+  const table = buildAlgoTable([...map.values()]);
+  const firstNl = md.indexOf('\n');
+  if (md.startsWith('# ') && firstNl !== -1) {
+    return `${md.slice(0, firstNl + 1)}\n${table}\n\n${md.slice(firstNl + 1).replace(/^\n+/, '')}`;
+  }
+  return `${table}\n\n${md}`;
 }

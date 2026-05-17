@@ -72,6 +72,11 @@ class GitHub {
     // hook, token
     return getTree(this.hook, this.token);
   }
+
+  async getFileContent(path) {
+    // hook, token, path
+    return getFileContent(this.hook, this.token, path);
+  }
 }
 
 /** get a repo default branch
@@ -224,5 +229,36 @@ async function getFile(hook, token, path) {
     .then((res) => {
       if (res.status === 404) return null; // 파일이 존재하지 않는 경우
       return handleGitHubResponse(res);
+    });
+}
+
+/** get a file's decoded text content from the repository
+ * @see https://docs.github.com/en/rest/repos/contents#get-repository-content
+ * @param {string} hook - the github repository
+ * @param {string} token - the github token
+ * @param {string} path - the file path
+ * @return {Promise<string|null>} - the UTF-8 text content, or null if not found
+ */
+async function getFileContent(hook, token, path) {
+  return fetch(`https://api.github.com/repos/${hook}/contents/${encodeURI(path)}`, {
+    method: 'GET',
+    headers: {
+      Authorization: `token ${token}`,
+      Accept: 'application/vnd.github.v3+json',
+    },
+  })
+    .then((res) => {
+      if (res.status === 404) return null;
+      return handleGitHubResponse(res);
+    })
+    .then((data) => {
+      if (isNull(data) || !data.content) return null;
+      try {
+        const bin = atob(String(data.content).replace(/\s/g, ''));
+        const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+        return new TextDecoder('utf-8').decode(bytes);
+      } catch (e) {
+        return null;
+      }
     });
 }
